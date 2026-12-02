@@ -1,0 +1,28 @@
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python e execução local
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# JavaScript / Java / Rust
+node_modules/
+dist/
+build/
+target/
+
+# Ambiente
+.idea/
+.vscode/
+.DS_Store
+CLAUDE.local.md

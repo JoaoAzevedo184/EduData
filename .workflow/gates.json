@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "gates": [
+    {
+      "id": "template-structure",
+      "command": ["python3", "scripts/validate_template.py"],
+      "modes": ["lightweight", "standard", "critical"],
+      "timeout_seconds": 30
+    },
+    {
+      "id": "skills-synchronized",
+      "command": ["python3", "scripts/sync_skills.py", "--check"],
+      "modes": ["standard", "critical"],
+      "timeout_seconds": 30
+    },
+    {
+      "id": "template-tests",
+      "command": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"],
+      "modes": ["standard", "critical"],
+      "timeout_seconds": 60
+    }
+  ]
+}
