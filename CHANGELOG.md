@@ -32,6 +32,7 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
   - Smoke test `SparkSmokeTest`: sobe uma `SparkSession` `local[2]` e processa uma fixture sintética (`src/test/resources/fixtures/escolas_sinteticas.csv`), sem microdados e sem imprimir linhas. O Surefire isola o teste com `@TempDir` e exclui `SPARK_LOCAL_DIRS` e `SPARK_EXECUTOR_DIRS` do ambiente. Nenhuma flag `--add-opens` foi necessária no Surefire; a checagem com `java` direto fica para o T-005.
   - Gates `java-build-test` (`./mvnw -B -ntp verify`; standard e critical) e `java-unit` (`./mvnw -B -ntp test`; lightweight) em `.workflow/gates.json`, documentados em `docs/VERIFICATION.md`.
 - Revisão independente do T-003 pelo Codex, com cinco achados tratados, registrada em `docs/reviews/T-003-review-codex.md`.
+- T-008 (adiantado, a pedido, porque o PR #3 ficou vermelho): o CI instala o JDK 21 (`actions/setup-java@v6.3.0`, Temurin, `cache: maven`) antes de rodar os gates, e o gate `java-build-test` passa no runner. Gates, modos e `scripts/run_gates.py` não mudaram. Risco conhecido: o cache não cobre `~/.m2/wrapper`, então uma falha de download do Maven derruba o gate (melhoria futura).
 
 ### Changed
 
