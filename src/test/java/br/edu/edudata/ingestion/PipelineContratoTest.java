@@ -335,5 +335,36 @@ class PipelineContratoTest {
         assertTrue(erro().contains(destino.toString()) && erro().contains("PUBLICADO"), erro());
         assertTrue(erro().contains("FALHA DE LIMPEZA"), "a falha de limpeza deve ser informada à parte: " + erro());
     }
-}
 
+    // --- Revisão do T-006: o limite de 1 MiB vale para os bytes do cabeçalho, sem o terminador ---
+
+    private static final String CABECALHO = "id,nota_cn,nota_ch,nota_lc,nota_mt,nota_redacao,treineiro,";
+
+    private Path cabecalhoDe(int bytes, String terminador) throws IOException {
+        String cab = CABECALHO + "x".repeat(bytes - CABECALHO.length());
+        return Files.writeString(dataDir.resolve("cab-" + bytes + terminador.length() + ".csv"), cab + terminador);
+    }
+
+    @Test
+    void cabecalhoTruncadoPeloLimiteNaoEAceitoNemPublicaGold() throws Exception {
+        Path ruim = Files.writeString(dataDir.resolve("longo.csv"),
+                CABECALHO + "x".repeat(1 << 20) + ",\"sem fechamento\n");
+
+        assertEquals(2, executar(ruim), erro());
+
+        assertTrue(erro().contains("cabeçalho acima do limite"), erro());
+        assertEquals(List.of(), entradasDeGold());
+    }
+
+    @Test
+    void cabecalhoNaFronteiraDoLimiteComLfECrlf() throws Exception {
+        ColumnMapping cfg = ColumnMapping.carregar(Files.readAllBytes(FIX.resolve("contrato.properties")));
+        for (String fim : List.of("\n", "\r\n", "")) {
+            ContractValidator.validar(cabecalhoDe(1 << 20, fim), cfg);
+            Path acima = cabecalhoDe((1 << 20) + 1, fim);
+            PipelineException e = assertThrows(PipelineException.class, () -> ContractValidator.validar(acima, cfg),
+                    "terminador de " + fim.length() + " bytes");
+            assertTrue(e.getMessage().contains("acima do limite"), e.getMessage());
+        }
+    }
+}

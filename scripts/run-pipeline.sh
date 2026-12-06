@@ -3,10 +3,14 @@
 # (gera target/classes e target/classpath.txt).
 # Variáveis: EDUDATA_XMX (heap, padrão 10g), EDUDATA_MASTER (padrão local[8]),
 #            EDUDATA_DATA_DIR (padrão data), EDUDATA_JAVA_OPTS (flags extras, ex.: --add-opens=...).
-# Códigos de saída: 0 = sucesso, Gold publicado; 1 = erro inesperado; 2 = falha sem Gold publicado (contrato,
-#   colisão/reserva de run_id, E/S); 3 = Gold publicado, mas a limpeza posterior falhou (remover à mão os
-#   .tmp-* e .reserva-* indicados em stderr, só depois de confirmar que nenhuma execução os usa).
-#   Falha de pré-requisito do próprio script (classpath ausente) também sai com 2.
+# Códigos de saída:
+#   0  sucesso, Gold publicado
+#   1  erro inesperado
+#   2  falha sem Gold publicado: contrato; limite de 1% de linhas rejeitadas; E/S, inclusive de diretórios
+#      (gold/, runs/); reserva ou colisão de run_id; pré-requisito do script (classpath ausente)
+#   3  Gold publicado, mas houve falha posterior (limpeza ou diagnóstico). Na limpeza, remover à mão os .tmp-*
+#      e .reserva-* indicados em stderr, só depois de confirmar que nenhuma execução os usa.
+# Toda execução com run_id grava balanco_fisico.csv e metadados.json em <data-dir>/runs/<run_id>/.
 # Argumentos: --input <arquivo> [--config <arquivo>] [--data-dir <dir>] [--master <master>]
 set -euo pipefail
 cd "$(dirname "$0")/.."

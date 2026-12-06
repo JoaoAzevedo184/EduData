@@ -14,25 +14,29 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.apache.spark.sql.Dataset;
-import org.apache.spark.sql.Row;
+import br.edu.edudata.ingestion.PipelineException.FalhaPosterior;
 import org.apache.spark.sql.SparkSession;
 
 /**
- * T-005: valida o contrato, grava Gold em diretório temporário e só então promove (rename) para
- * {@code <dataDir>/gold/<run_id>/}. Logs por etapa sem conteúdo de linha.
+ * T-005/T-006: valida o contrato, classifica as linhas e fecha o balanço físico, grava Gold em diretório temporário e só
+ * então promove (rename) para {@code <dataDir>/gold/<run_id>/}. Toda execução com {@code run_id}, com ou sem sucesso,
+ * registra balanço e metadados em {@code <dataDir>/runs/<run_id>/}. Logs por etapa sem conteúdo de linha.
  */
 public final class Pipeline {
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneOffset.UTC);
 
-    /** Códigos de saída: 0 sucesso; 1 erro inesperado; 2 falha sem Gold publicado; 3 Gold publicado com falha de limpeza. */
+    /** Códigos de saída: 0 sucesso; 1 erro inesperado; 2 falha sem Gold publicado; 3 Gold publicado com falha de limpeza ou de diagnóstico. */
     static final int SAIDA_OK = 0;
     static final int SAIDA_INESPERADA = 1;
     static final int SAIDA_FALHA = 2;
-    static final int SAIDA_GOLD_PUBLICADO_COM_FALHA_DE_LIMPEZA = 3;
+    static final int SAIDA_GOLD_PUBLICADO_COM_FALHA_POSTERIOR = 3;
 
     private Pipeline() {}
 
@@ -51,18 +55,25 @@ public final class Pipeline {
         String runId = TS.format(inicio) + "_" + shaConfig.substring(0, 8);
         out.println("run_id=" + runId);
 
-        ColumnMapping cfg = ColumnMapping.carregar(config);
+        Path diagnostico = reservarDiagnostico(dataDir.resolve("runs"), runId);
+        out.println("diagnostico=" + diagnostico);
+        RunMetadata meta = new RunMetadata(runId, inicio, shaConfig, master);
+        Map<String, Long> colunas = null; // balanço físico; só existe se a leitura terminou
+        boolean leuLinhas = false;
         Path gold = dataDir.resolve("gold");
         Path destino = gold.resolve(runId);
         Path reserva = gold.resolve(".reserva-" + runId);
         boolean reservou = false; // só apagamos o que esta execução criou
         Path temporario = null;
         Throwable falha = null;
-        String etapa = "contrato";
+        String etapa = "configuracao";
         try {
+            ColumnMapping cfg = ColumnMapping.carregar(config);
+            meta.configuracao(cfg);
+            etapa = "contrato";
             long t = etapaInicio(out, "contrato");
-            ContractValidator.validar(entrada, cfg);
-            long contratoNanos = etapaFim(out, "contrato", t);
+            List<String> cabecalho = ContractValidator.validar(entrada, cfg);
+            meta.etapa("contrato", etapaFim(out, "contrato", t));
 
             // Reserva exclusiva por run_id (criação atômica): protege a checagem do destino e o rename.
             etapa = "reserva";
@@ -79,23 +90,35 @@ public final class Pipeline {
                 throw new PipelineException("data/gold/" + runId + " já existe; a execução não sobrescreve Gold promovido");
             }
 
+            etapa = "leitura";
+            t = etapaInicio(out, "leitura");
+            leuLinhas = true;
+            LeituraFisica.Balanco balanco = LeituraFisica.ler(entrada, cfg, cabecalho, out);
+            meta.etapa("leitura", etapaFim(out, "leitura", t));
+            colunas = balanco.colunas();
+            meta.balancoFisico(colunas);
+            out.println("balanco_fisico " + colunas.entrySet().stream().map(Map.Entry::toString)
+                    .collect(Collectors.joining(" ")));
+            if (balanco.excedeLimite()) {
+                throw new PipelineException("falha de contrato: mais de 1% das linhas rejeitadas ("
+                        + balanco.rejeitados() + " de " + balanco.lidos() + ")");
+            }
+
             etapa = "gravacao_gold";
             temporario = Files.createTempDirectory(gold, ".tmp-" + runId + "-"); // exclusivo desta execução
             t = etapaInicio(out, "gravacao_gold");
-            RunMetadata meta;
             SparkSession spark = abrirSpark(master, dataDir);
             try {
-                meta = new RunMetadata(runId, inicio, cfg, shaConfig, spark.version(), spark.sparkContext().master());
-                Dataset<Row> df = spark.read().option("header", "true").option("sep", cfg.separador())
-                        .option("encoding", cfg.encoding()).csv(entrada.toString());
-                df.selectExpr("count(*) as linhas_lidas").coalesce(1).write()
-                        .parquet(temporario.resolve("resumo_leitura").toString());
+                meta.master(spark.sparkContext().master());
+                spark.range(1).selectExpr(balanco.colunas().entrySet().stream()
+                                .map(c -> c.getValue() + "L as " + c.getKey()).toArray(String[]::new))
+                        .coalesce(1).write().parquet(temporario.resolve("balanco_fisico").toString());
             } finally {
                 spark.stop(); // o Spark termina antes de qualquer promoção
             }
-            meta.etapa("contrato", contratoNanos);
+            Files.writeString(temporario.resolve("balanco_fisico.csv"), csv(colunas, true));
             meta.etapa("gravacao_gold", etapaFim(out, "gravacao_gold", t));
-            meta.gravar(temporario.resolve("metadados.json"), clock.instant());
+            meta.gravarGold(temporario.resolve("metadados.json"), clock.instant());
 
             etapa = "promocao";
             t = etapaInicio(out, "promocao");
@@ -106,7 +129,7 @@ public final class Pipeline {
                 throw new PipelineException("data/gold/" + runId + " já existe; a execução não sobrescreve Gold promovido");
             }
             Files.move(temporario, destino, StandardCopyOption.ATOMIC_MOVE); // ponto de publicação
-            etapaFim(out, "promocao", t);
+            meta.etapa("promocao", etapaFim(out, "promocao", t));
         } catch (IOException e) {
             falha = new PipelineException("falha de E/S na etapa " + etapa + " (" + e.getClass().getSimpleName() + ")", e);
             throw (PipelineException) falha;
@@ -114,28 +137,78 @@ public final class Pipeline {
             falha = e;
             throw e;
         } finally {
-            IOException limpeza = null;
+            List<FalhaPosterior> posteriores = new ArrayList<>();
             Path meu = temporario;
             if (meu != null && Files.exists(meu)) {
-                limpeza = tentar(() -> apagar(meu), limpeza);
+                registrar(posteriores, "LIMPEZA", "temporário", () -> apagar(meu));
             }
             if (reservou) {
-                limpeza = tentar(() -> Files.deleteIfExists(reserva), limpeza);
+                registrar(posteriores, "LIMPEZA", "reserva", () -> Files.deleteIfExists(reserva));
             }
-            if (limpeza != null) {
-                if (falha != null) {
-                    falha.addSuppressed(limpeza); // nunca descartar a causa original
-                } else {
-                    throw new PipelineException.GoldPublicadoComFalhaDeLimpeza(destino, limpeza);
+            // Diagnóstico: sem leitura, o balanço é zero; leitura interrompida não tem balanço fechado.
+            Map<String, Long> registro = colunas != null || leuLinhas ? colunas
+                    : new LeituraFisica.Balanco(0, Map.of()).colunas();
+            // Só mensagens de PipelineException: outras podem trazer conteúdo do arquivo.
+            String motivo = falha == null ? null
+                    : falha instanceof PipelineException ? falha.getMessage() : falha.getClass().getSimpleName();
+            String ondeFalhou = falha == null ? null : etapa;
+            boolean leituraExecutada = leuLinhas;
+            // Tentativas separadas: a falha do CSV não impede os metadados, que registram as falhas anteriores.
+            if (registro != null) {
+                meta.balancoFisico(registro);
+                registrar(posteriores, "DIAGNÓSTICO", "balanco_fisico.csv", () -> Files.writeString(
+                        diagnostico.resolve("balanco_fisico.csv"), csv(registro, leituraExecutada)));
+            }
+            registrar(posteriores, "DIAGNÓSTICO", "metadados.json", () -> meta.gravarDiagnostico(
+                    diagnostico.resolve("metadados.json"), clock.instant(), ondeFalhou, motivo,
+                    posteriores.stream().map(FalhaPosterior::descricao).toList()));
+
+            if (falha != null) { // nunca descartar a causa original
+                for (FalhaPosterior f : posteriores) {
+                    falha.addSuppressed(f.causa());
                 }
+            } else if (!posteriores.isEmpty()) {
+                throw new PipelineException.GoldPublicadoComFalhaPosterior(destino, posteriores);
             }
         }
         return new Resultado(runId, destino);
     }
 
+    /** Cria uma pasta nova por execução: colisão de {@code run_id} nunca sobrescreve o diagnóstico de outra. */
+    private static Path reservarDiagnostico(Path runs, String runId) throws PipelineException {
+        try {
+            Files.createDirectories(runs);
+            for (int n = 1; ; n++) {
+                try {
+                    return Files.createDirectory(runs.resolve(n == 1 ? runId : runId + "." + n));
+                } catch (FileAlreadyExistsException e) {
+                    // próximo sufixo
+                }
+            }
+        } catch (IOException e) {
+            throw new PipelineException("não foi possível criar a pasta de diagnóstico em " + runs + " ("
+                    + e.getClass().getSimpleName() + ")", e);
+        }
+    }
+
+    /** {@code leitura_executada=false} distingue os zeros de quem falhou antes de ler dos de um arquivo sem dados. */
+    private static String csv(Map<String, Long> colunas, boolean leituraExecutada) {
+        return String.join(",", colunas.keySet()) + ",leitura_executada\n"
+                + colunas.values().stream().map(String::valueOf).collect(Collectors.joining(","))
+                + "," + leituraExecutada + "\n";
+    }
+
     @FunctionalInterface
     private interface Acao {
         void executar() throws IOException;
+    }
+
+    private static void registrar(List<FalhaPosterior> falhas, String tipo, String alvo, Acao acao) {
+        try {
+            acao.executar();
+        } catch (IOException e) {
+            falhas.add(new FalhaPosterior(tipo, alvo, e));
+        }
     }
 
     /** Executa a ação e acumula a falha (a primeira vira principal, as demais suprimidas). */
@@ -177,11 +250,16 @@ public final class Pipeline {
             Resultado r = run(Paths.get(entrada), lerConfig(config), Paths.get(dataDir), master, clock, out, antes);
             out.println("gold=" + r.goldDir());
             return SAIDA_OK;
-        } catch (PipelineException.GoldPublicadoComFalhaDeLimpeza e) {
+        } catch (PipelineException.GoldPublicadoComFalhaPosterior e) {
             err.println("GOLD PUBLICADO: " + e.destino());
-            err.println("FALHA DE LIMPEZA: " + e.getMessage() + "; remova à mão os restos em "
-                    + e.destino().getParent() + " (.tmp-* e .reserva-*) depois de confirmar que nenhuma execução os usa");
-            return SAIDA_GOLD_PUBLICADO_COM_FALHA_DE_LIMPEZA;
+            for (FalhaPosterior f : e.falhas()) {
+                err.println("FALHA DE " + f.tipo() + ": " + f.alvo() + " (" + f.causa().getClass().getSimpleName() + ")");
+            }
+            if (e.falhas().stream().anyMatch(f -> f.tipo().equals("LIMPEZA"))) {
+                err.println("remova à mão os restos em " + e.destino().getParent()
+                        + " (.tmp-* e .reserva-*) depois de confirmar que nenhuma execução os usa");
+            }
+            return SAIDA_GOLD_PUBLICADO_COM_FALHA_POSTERIOR;
         } catch (PipelineException e) {
             err.println("ERRO: " + e.getMessage());
             for (Throwable s : e.getSuppressed()) {

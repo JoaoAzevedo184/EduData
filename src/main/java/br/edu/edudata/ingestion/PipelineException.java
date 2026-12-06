@@ -10,17 +10,31 @@ public class PipelineException extends Exception {
         super(message, cause);
     }
 
-    /** O Gold já foi publicado (rename feito), mas a limpeza posterior falhou. Saída 3. */
-    public static final class GoldPublicadoComFalhaDeLimpeza extends PipelineException {
-        private final java.nio.file.Path destino;
+    /** Uma falha de limpeza ou de diagnóstico ocorrida depois do resultado da execução. */
+    public record FalhaPosterior(String tipo, String alvo, java.io.IOException causa) {
+        /** Para stderr e metadados: só o alvo e a classe da exceção. */
+        public String descricao() {
+            return tipo.toLowerCase(java.util.Locale.ROOT) + ": " + alvo + " (" + causa.getClass().getSimpleName() + ")";
+        }
+    }
 
-        public GoldPublicadoComFalhaDeLimpeza(java.nio.file.Path destino, Throwable limpeza) {
-            super("falha de limpeza depois de publicar o Gold (" + limpeza.getClass().getSimpleName() + ")", limpeza);
+    /** O Gold já foi publicado (rename feito), mas houve falha posterior (limpeza ou diagnóstico). Saída 3. */
+    public static final class GoldPublicadoComFalhaPosterior extends PipelineException {
+        private final java.nio.file.Path destino;
+        private final java.util.List<FalhaPosterior> falhas;
+
+        public GoldPublicadoComFalhaPosterior(java.nio.file.Path destino, java.util.List<FalhaPosterior> falhas) {
+            super("falha depois de publicar o Gold", falhas.get(0).causa());
             this.destino = destino;
+            this.falhas = java.util.List.copyOf(falhas);
         }
 
         public java.nio.file.Path destino() {
             return destino;
+        }
+
+        public java.util.List<FalhaPosterior> falhas() {
+            return falhas;
         }
     }
 }

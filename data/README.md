@@ -9,6 +9,7 @@ Esta pasta guarda os dados do pipeline na máquina local. **Tudo aqui, exceto es
 | `data/bronze/` | Arquivos originais do INEP, sem alteração, com metadados e SHA-256 | **Nunca** |
 | `data/silver/` | Dados tipados, validados e filtrados (Parquet) | **Nunca** |
 | `data/gold/<run_id>/` | Agregados e métricas de cada execução | Não diretamente; ver abaixo |
+| `data/runs/<run_id>/` | Diagnóstico de cada execução, com ou sem sucesso: `balanco_fisico.csv` e `metadados.json`, sem conteúdo de linha | **Nunca** |
 | `data/sample/` | Amostra extraída pelo responsável para o teste de ponta a ponta | **Nunca** |
 | `data/tmp/` | Arquivos temporários do Spark (`spark.local.dir`) | **Nunca** |
 

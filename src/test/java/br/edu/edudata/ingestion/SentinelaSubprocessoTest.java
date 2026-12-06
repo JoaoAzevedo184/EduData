@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -12,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -86,6 +88,58 @@ class SentinelaSubprocessoTest {
         assertEquals(0, e.codigo(), e.stderr());
         assertTrue(e.stdout().contains("run_id="), e.stdout());
         assertFalse(e.encontra(SENTINELA), "valor de linha vazou para log/saída/artefatos");
+    }
+
+    // --- T-006: o sentinela fica dentro da linha rejeitada, onde o vazamento aconteceria ---
+
+    /** 100 linhas de dados; as de {@code ruins} (linha física → bytes) levam o sentinela. */
+    private Path comLinhasRuins(String nome, Map<Integer, byte[]> ruins) throws Exception {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        b.writeBytes("id_participante,nota_cn,nota_ch,nota_lc,nota_mt,nota_redacao,treineiro\n"
+                .getBytes(StandardCharsets.UTF_8));
+        for (int linha = 2; linha <= 101; linha++) {
+            b.writeBytes(ruins.getOrDefault(linha, "P,1,2,3,4,5,0".getBytes(StandardCharsets.UTF_8)));
+            b.write('\n');
+        }
+        return Files.write(base.resolve(nome), b.toByteArray()); // fora do diretório varrido pelo detector
+    }
+
+    @Test
+    void linhaMalformadaLogaSoNumeroEMotivo() throws Exception {
+        Execucao e = pipeline("malformada", "linha-malformada.csv");
+        assertEquals(0, e.codigo(), e.stderr());
+        assertTrue(e.stdout().contains("linha=38 motivo=CAMPOS_INCORRETOS"), e.stdout());
+        assertFalse(e.encontra(SENTINELA), "conteúdo de linha rejeitada vazou");
+    }
+
+    @Test
+    void acimaDoLimiteFalhaSemVazarConteudoDeAspaAbertaNemDeTipoInvalido() throws Exception {
+        Path arq = comLinhasRuins("acima.csv", Map.of(
+                7, ("P,\"" + SENTINELA + ",1,2,3,4,0").getBytes(StandardCharsets.UTF_8),
+                9, ("P," + SENTINELA + ",2,3,4,5,0").getBytes(StandardCharsets.UTF_8)));
+        Execucao e = pipeline("acima", arq.toString());
+        assertEquals(2, e.codigo(), e.stderr());
+        assertTrue(e.stdout().contains("linha=7 motivo=CAMPOS_INCORRETOS")
+                && e.stdout().contains("linha=9 motivo=TIPO_INVALIDO"), e.stdout());
+        // a aspa aberta não contamina as linhas seguintes
+        assertTrue(e.stdout().contains("lidos=100 aceitos=98 rejeitados_erro_linha=2"), e.stdout());
+        // o diagnóstico existe e está dentro do diretório varrido pelo detector
+        try (Stream<Path> s = Files.walk(e.dir().resolve("data").resolve("runs"))) {
+            assertEquals(2, s.filter(Files::isRegularFile).count(), "balanço e metadados da execução que falhou");
+        }
+        assertFalse(e.encontra(SENTINELA), "conteúdo de linha rejeitada vazou");
+    }
+
+    @Test
+    void byteInvalidoLogaSoNumeroEMotivo() throws Exception {
+        ByteArrayOutputStream ruim = new ByteArrayOutputStream();
+        ruim.writeBytes(SENTINELA.getBytes(StandardCharsets.UTF_8));
+        ruim.write(0xFF);
+        ruim.writeBytes(",1,2,3,4,5,0".getBytes(StandardCharsets.UTF_8));
+        Execucao e = pipeline("encoding", comLinhasRuins("encoding.csv", Map.of(3, ruim.toByteArray())).toString());
+        assertEquals(0, e.codigo(), e.stderr());
+        assertTrue(e.stdout().contains("linha=3 motivo=ENCODING_INVALIDO"), e.stdout());
+        assertFalse(e.encontra(SENTINELA), "conteúdo de linha rejeitada vazou");
     }
 
     @Test
