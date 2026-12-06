@@ -10,8 +10,9 @@ Fase de planejamento concluída; implementação no início.
 
 - Concluído: PRD v1.1, revisões e auditoria, SPEC-001 (aprovada) e 28 tickets (T-001 a T-028).
 - Concluído: T-001 (`data/` e `results/` fora do Git, com gates e testes).
-- **Ainda não existe** pipeline, projeto Maven, dado baixado nem resultado.
-- Próximos: T-002 (instalar o JDK 21, ação humana) e T-003 (esqueleto Maven, wrapper, Spark e smoke test).
+- Concluído: T-002 (JDK 21 instalado, ação humana) e T-003 (esqueleto Maven, wrapper, Spark 4.3.0 e smoke test); T-003 aguarda revisão independente.
+- **Ainda não existe** pipeline, dado baixado nem resultado.
+- Próximo: T-004.
 
 ## O que o projeto é e o que não é
 
@@ -23,12 +24,12 @@ Fase de planejamento concluída; implementação no início.
 
 ## Stack planejada
 
-Nada abaixo está instalado ou configurado no repositório hoje (SPEC-001, F1-02 e T-002/T-003).
+Já configurados no repositório (T-002 e T-003): JDK 21, Maven Wrapper e Apache Spark 4.3.0. XChart ainda é planejado.
 
-- Java, JDK 21 (LTS)
-- Apache Spark 4.3.0 (SQL/DataFrame e ML, K-Means)
-- XChart, para os gráficos
-- Maven Wrapper (`./mvnw`)
+- Java, JDK 21 (LTS), configurado
+- Apache Spark 4.3.0 (SQL/DataFrame e ML, K-Means), configurado
+- XChart, para os gráficos, planejado
+- Maven Wrapper (`./mvnw`), configurado
 
 ## Dados
 
@@ -62,11 +63,18 @@ Documentos principais:
 
 ## Como verificar hoje
 
+Pré-requisito: **JDK 21** em `JAVA_HOME` (o build falha com outro JDK). O Maven vem do wrapper; não precisa instalá-lo.
+
 ```bash
+./mvnw -B -ntp verify
 python3 scripts/run_gates.py --mode standard
 ```
 
-Valida a estrutura do repositório, a sincronização das skills, os testes em Python e a regra de manter `data/` e `results/` fora do Git. Não há build, pipeline nem testes de análise ainda.
+**Compatibilidade Spark 4.3.0 / JDK 21.** Fonte oficial: https://spark.apache.org/docs/latest/ (e `/docs/4.3.0/`), conferida em 06/12/2026: "This documentation is for Spark version 4.3.0" e "Spark runs on Java 17/21/25, Scala 2.13, Python 3.11+, and R 4.0+ (Deprecated)". O build exige exatamente JDK 21 (`maven-enforcer-plugin`, `[21,22)`).
+
+**Flags `--add-opens`.** Nenhuma flag foi necessária no Surefire (JDK 21.0.13.1, Spark 4.3.0, `-Xmx1g`), em 06/12/2026. A execução com `java` direto, em `scripts/run-pipeline.sh`, será verificada no T-005.
+
+`./mvnw verify` compila e roda o smoke test do Spark (`SparkSession` local, fixture sintética). O `run_gates.py` valida a estrutura do repositório, a sincronização das skills, os testes em Python, a regra de manter `data/` e `results/` fora do Git e o build Maven. Não há pipeline nem testes de análise ainda.
 
 ## Gerado a partir de JoaoAzevedo184/agentic-workflow-template
 
