@@ -24,6 +24,20 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 - `README.md` reescrito para o EduData: pergunta norteadora, status, limites do projeto, stack planejada, dados, estrutura e verificação. Substitui o README do template.
 - `CHANGELOG.md`, com a política de versões.
 - `LICENSE` (MIT) para o código e a documentação do repositório.
+- T-002: JDK 21 como requisito do projeto. O responsável instalou o OpenJDK 21.0.13.1 (`openjdk-21-jdk`, Ubuntu noble) e a evidência está em `docs/tickets/001-edudata-mvp/T-002.md`.
+- T-003: esqueleto Maven (`pom.xml`, pacote base `br.edu.edudata`), sem Spring Boot.
+  - Maven Wrapper 3.3.4 (`mvnw`, `.mvn/wrapper/maven-wrapper.properties`) apontando para o Maven 3.9.16, com `distributionSha256Sum`. A origem e os hashes estão no `T-003.md`. A assinatura GPG não foi verificada.
+  - Apache Spark 4.3.0 (`spark-sql_2.13` e `spark-mllib_2.13`) e JUnit `junit-jupiter` 6.1.3 no lugar do JUnit 5 do ticket original (decisão de 06/12/2026).
+  - `maven-enforcer-plugin` exigindo JDK 21 (`requireJavaVersion [21,22)`); com outro JDK o build falha com a mensagem "EduData exige JDK 21".
+  - Smoke test `SparkSmokeTest`: sobe uma `SparkSession` `local[2]` e processa uma fixture sintética (`src/test/resources/fixtures/escolas_sinteticas.csv`), sem microdados e sem imprimir linhas. O Surefire isola o teste com `@TempDir` e exclui `SPARK_LOCAL_DIRS` e `SPARK_EXECUTOR_DIRS` do ambiente. Nenhuma flag `--add-opens` foi necessária no Surefire; a checagem com `java` direto fica para o T-005.
+  - Gates `java-build-test` (`./mvnw -B -ntp verify`; standard e critical) e `java-unit` (`./mvnw -B -ntp test`; lightweight) em `.workflow/gates.json`, documentados em `docs/VERIFICATION.md`.
+- Revisão independente do T-003 pelo Codex, com cinco achados tratados, registrada em `docs/reviews/T-003-review-codex.md`.
+
+### Changed
+
+- `README.md`: seções "Status", "Stack planejada" e "Como verificar hoje" atualizadas para o JDK 21, o wrapper e o Spark 4.3.0 já configurados. Acrescentam a fonte oficial da compatibilidade Spark 4.3.0/JDK 21, conferida em 06/12/2026.
+- T-005 ganhou dois critérios: verificar `spark.local.dir` em `local[*]` sem `SPARK_LOCAL_DIRS` e repetir a checagem de `--add-opens` com `java` direto.
+- T-023 ganhou o critério de fixar a versão do XChart no `pom.xml`. O XChart não está no `pom.xml` do T-003.
 
 Estas mudanças entram na versão 0.2.0.
 

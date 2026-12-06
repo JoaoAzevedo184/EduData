@@ -29,6 +29,19 @@ python3 scripts/check_data_not_versioned.py          # gate data-results-nao-ver
 
 O terceiro gate roda `git ls-files -z -- data/ results/` e reprova se o Git falhar, se qualquer caminho rastreado for diferente do literal `data/README.md` (comparação sem regex) ou se `git check-ignore --no-index -q -- data/README.md` não retornar 1 (README ignorado ou erro do Git). Testes: `python3 -m unittest tests.test_check_data_not_versioned -v`, com repositórios Git temporários.
 
+### Gates `java-build-test` e `java-unit` (EduData, SPEC-001 F1-02, T-003)
+
+```bash
+./mvnw -B -ntp verify    # gate java-build-test (standard, critical)
+./mvnw -B -ntp test      # gate java-unit (lightweight)
+```
+
+- Exigem **JDK 21** (`JAVA_HOME`). O `maven-enforcer-plugin` (`requireJavaVersion [21,22)`, fase `validate`) reprova o build com outro JDK e a mensagem "EduData exige JDK 21".
+- O Maven vem do Maven Wrapper (`./mvnw`, Maven 3.9.16 com `distributionSha256Sum`). Não é preciso ter Maven instalado.
+- Só usam fixtures sintéticas (`src/test/resources/fixtures/`). Nenhum microdado. Os testes não escrevem em `data/`: usam `@TempDir`.
+- O smoke test sobe `SparkSession` `local[2]` com heap de 1 GB (`surefire.argLine` no `pom.xml`). Com o JDK 21.0.13.1 nenhuma flag `--add-opens` foi necessária no Surefire.
+- A primeira execução baixa o Maven e as dependências do Spark (rede, várias centenas de MB em `~/.m2`). Por isso `java-build-test` tem tempo limite de 900 s.
+
 Não execute sugestões cegamente. Confira scripts e dependências antes de rodar um repositório desconhecido.
 
 ## Relatório de execução

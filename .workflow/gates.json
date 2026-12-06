@@ -36,6 +36,18 @@
       "command": ["python3", "scripts/check_data_not_versioned.py"],
       "modes": ["lightweight", "standard", "critical"],
       "timeout_seconds": 30
+    },
+    {
+      "id": "java-build-test",
+      "command": ["./mvnw", "-B", "-ntp", "verify"],
+      "modes": ["standard", "critical"],
+      "timeout_seconds": 900
+    },
+    {
+      "id": "java-unit",
+      "command": ["./mvnw", "-B", "-ntp", "test"],
+      "modes": ["lightweight"],
+      "timeout_seconds": 600
     }
   ]
 }
