@@ -18,6 +18,24 @@
       "command": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"],
       "modes": ["standard", "critical"],
       "timeout_seconds": 60
+    },
+    {
+      "id": "data-fora-do-git",
+      "command": ["git", "check-ignore", "-q", "data/bronze/probe"],
+      "modes": ["lightweight", "standard", "critical"],
+      "timeout_seconds": 30
+    },
+    {
+      "id": "results-fora-do-git",
+      "command": ["git", "check-ignore", "-q", "results/probe"],
+      "modes": ["lightweight", "standard", "critical"],
+      "timeout_seconds": 30
+    },
+    {
+      "id": "data-results-nao-versionados",
+      "command": ["python3", "scripts/check_data_not_versioned.py"],
+      "modes": ["lightweight", "standard", "critical"],
+      "timeout_seconds": 30
     }
   ]
 }
