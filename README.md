@@ -72,6 +72,10 @@ Valida a estrutura do repositório, a sincronização das skills, os testes em P
 
 Este repositório nasceu do template [JoaoAzevedo184/agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template). O fluxo é: spec → tickets → implementação → revisão independente → PR. Agentes não fazem commit, push nem publicação sem autorização humana específica.
 
+## Licença
+
+Código e documentação deste repositório: [MIT](LICENSE). A licença cobre só isso. Os microdados do INEP não são redistribuídos aqui. As condições de publicação de agregados derivados dos dados (RNF-08 do PRD) estão pendentes e serão resolvidas no T-028.
+
 ## Mudanças
 
 Veja o [CHANGELOG](CHANGELOG.md).

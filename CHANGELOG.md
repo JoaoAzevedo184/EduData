@@ -2,18 +2,18 @@
 
 Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento segue [Semantic Versioning 2.0.0](https://semver.org/lang/pt-BR/).
 
-## Política de versões (PROPOSTA, aguardando aprovação do responsável)
+## Política de versões (aprovada em 06/12/2026)
 
 - **A versão do software não é a versão do PRD.** O PRD está na v1.1 e tem histórico próprio em `docs/project/PRD.md`. A versão do software começa em 0.1.0.
 - Enquanto o MVP P0 não estiver concluído, as versões são `0.y.z`: a API e as saídas podem mudar sem aviso.
-- Aumenta-se o *minor* (`0.y`) ao concluir um marco. Marcos sugeridos, alinhados às fases do PRD (§14) e aos tickets:
+- Aumenta-se o *minor* (`0.y`) ao concluir um marco. Cada marco é definido pelo **resultado**; os tickets são só referência:
   - 0.1.0: planejamento e proteção de dados (T-001). **Feito.**
-  - 0.2.0: esqueleto Maven/Spark com testes e CI (T-002 a T-008).
-  - 0.3.0: dados reais registrados e Bronze/Silver verificados (T-009 a T-014).
-  - 0.4.0: mineração e protocolo congelado (T-015 a T-021).
-  - 0.5.0: Gold, gráficos e relatório (T-022 a T-024).
-  - 0.6.0: baseline e execução dupla na base real (T-025 a T-027).
-- Aumenta-se o *patch* (`0.y.z`) para correções e documentação dentro de um marco.
+  - 0.2.0: base técnica pronta (T-002 a T-008).
+  - 0.3.0: dados inspecionados e Silver (T-009 a T-014).
+  - 0.4.0: mineração protocolada (T-015 a T-021).
+  - 0.5.0: saídas — CSV, gráficos e relatório (T-022 a T-024).
+  - 0.6.0: baseline e README final (T-025 a T-027).
+- Aumenta-se o *patch* (`0.y.z`) para correções.
 - A versão **1.0.0** sai quando o T-028 (revisão conjunta, teste de compreensão e checklists) estiver concluído. A publicação de resultados exige autorização separada e não é implícita na versão.
 - Depois de 1.0.0, valem as regras normais do SemVer.
 
@@ -22,11 +22,14 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 ### Added
 
 - `README.md` reescrito para o EduData: pergunta norteadora, status, limites do projeto, stack planejada, dados, estrutura e verificação. Substitui o README do template.
-- `CHANGELOG.md`, com a proposta de política de versões.
+- `CHANGELOG.md`, com a política de versões.
+- `LICENSE` (MIT) para o código e a documentação do repositório.
+
+Estas mudanças entram na versão 0.2.0.
 
 ## [0.1.0] - 2026-12-06
 
-Planejamento do MVP e primeira proteção de dados (PR #1).
+Planejamento do MVP e primeira proteção de dados (PR #1). A tag `v0.1.0` aponta para `b2db57c` (merge do PR #1).
 
 ### Added
 
