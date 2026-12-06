@@ -26,3 +26,10 @@ target/
 .vscode/
 .DS_Store
 CLAUDE.local.md
+
+# Dados do EduData (SPEC-001, F1-01): nunca versionar microdados nem resultados.
+# `data/*` (e não `data/`) para que a exceção abaixo funcione: o Git não reinclui
+# um arquivo cujo diretório pai foi excluído.
+data/*
+!data/README.md
+results/
