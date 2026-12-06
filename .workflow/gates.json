@@ -38,6 +38,12 @@
       "timeout_seconds": 30
     },
     {
+      "id": "sem-impressao-de-linhas",
+      "command": ["python3", "scripts/check_no_row_printing.py"],
+      "modes": ["standard", "critical"],
+      "timeout_seconds": 30
+    },
+    {
       "id": "java-build-test",
       "command": ["./mvnw", "-B", "-ntp", "verify"],
       "modes": ["standard", "critical"],

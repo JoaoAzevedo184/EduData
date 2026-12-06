@@ -99,10 +99,14 @@ Do PRD §16, com a mitigação ali registrada:
 - **PRD §11:** corrigir "JUnit 5" para JUnit 6.1.3 na próxima revisão do PRD (ver "Stack e arquitetura").
 - **Pasta de publicados:** nome a definir nos T-022 e T-028 (spec P-03; decisão do responsável de 06/12/2026).
 - **Elegibilidade e "eliminado":** se o dicionário trouxer indicador de eliminação, o responsável entende que o participante eliminado não é elegível. A spec (F2-01) não diz isso; tratar no F0 e na revisão da spec.
+- **Código de saída para configuração inexistente:** hoje sai com 1 (erro inesperado), embora seja previsível; corrigir em um ticket futuro (limitação registrada no `T-006.md`; decisão do responsável de 06/12/2026).
 - **Ajustes para a próxima revisão da spec/PRD** (decisões do responsável de 06/12/2026):
   - JUnit 5 → 6.1.3 (PRD §11).
   - `local[8]` → `local[2]` no smoke test (SPEC-001 P-T3 mantém `local[8]` para o pipeline; o smoke test usa `local[2]` por causa da RAM, registrado no `T-003.md`).
   - P-T3: "classpath das dependências copiadas" → `dependency:build-classpath` (`target/classpath.txt`), aprovado no `T-005.md`.
+  - Política de erro de linha: acrescentar o código de motivo `ENCODING_INVALIDO` (byte inválido no encoding declarado), aprovado no `T-006.md`.
+  - "Camadas e saídas": acrescentar `data/runs/<run_id>/` (diagnóstico de toda execução, fora do Gold), aprovado no `T-006.md`.
+  - Código de saída 3: passa a significar "Gold publicado, mas houve falha posterior (limpeza ou diagnóstico)", aprovado no `T-006.md`.
 
 ## Itens que dependem do F0
 
