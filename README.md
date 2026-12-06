@@ -1,56 +1,77 @@
-# Agentic Workflow Template — edição orientada por especificações
+# EduData
 
-Template **temporário, independente do Orkestr**, para Codex, Claude Code e OpenCode. Converte intenções em especificações testáveis, tarefas com dependências, implementação com testes, revisão, PR e retrospectiva.
+Projeto de portfólio que transforma os microdados públicos do ENEM 2024 em perfis estatísticos de desempenho, com metodologia, indicadores de qualidade e limitações explícitas.
 
-> Markdown guia decisões. **Não executa automaticamente o grafo de tickets nem inicia subagentes**. O CI e os scripts executam os gates locais; o usuário autoriza operações remotas e mudanças sensíveis.
+**Pergunta norteadora** (PRD v1.1, §2.3): *Quais perfis de desempenho aparecem entre os participantes do ENEM e como sua distribuição varia por unidade da federação ou região, dentro dos limites de representatividade do exame?*
 
-## Fluxo
+## Status
 
-`Descobrir → Especificar → Dividir em tickets → Implementar → Validar → Revisar → Preparar PR → Aprender`
+Fase de planejamento concluída; implementação no início.
 
-Skills locais (originais deste template, não cópias oficiais do Matt Pocock):
+- Concluído: PRD v1.1, revisões e auditoria, SPEC-001 (aprovada) e 28 tickets (T-001 a T-028).
+- Concluído: T-001 (`data/` e `results/` fora do Git, com gates e testes).
+- **Ainda não existe** pipeline, projeto Maven, dado baixado nem resultado.
+- Próximos: T-002 (instalar o JDK 21, ação humana) e T-003 (esqueleto Maven, wrapper, Spark e smoke test).
 
-| Skill | Papel |
+## O que o projeto é e o que não é
+
+- É apoio à decisão para gestores de organizações sociais de educação e formuladores de programas: identifica padrões para planejar e priorizar intervenções.
+- Não é prova de causalidade. Relações entre nota, contexto e região são descritas, não explicadas.
+- Não descreve a juventude brasileira. Participantes do ENEM não são uma amostra representativa dela.
+- Não faz diagnóstico individual.
+- API REST e dashboard são possíveis evoluções, fora do MVP.
+
+## Stack planejada
+
+Nada abaixo está instalado ou configurado no repositório hoje (SPEC-001, F1-02 e T-002/T-003).
+
+- Java, JDK 21 (LTS)
+- Apache Spark 4.3.0 (SQL/DataFrame e ML, K-Means)
+- XChart, para os gráficos
+- Maven Wrapper (`./mvnw`)
+
+## Dados
+
+- Fonte: microdados do ENEM 2024, Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (INEP). Página oficial: <https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/enem>.
+- O download é manual (T-009). Nenhum dado foi baixado.
+- `data/` e `results/` ficam fora do Git. O único arquivo versionado em `data/` é `data/README.md`. Os gates verificam isso.
+- Nenhum microdado é versionado, nem colado em prompts de agentes de IA. Agentes usam só fixtures sintéticas e agregados revisados.
+- Só agregados revisados podem ser publicados, depois da revisão conjunta (T-028).
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
 |---|---|
-| `workflow-discover` | Entrevista, termos de domínio, decisões em aberto |
-| `workflow-to-spec` | Especificação com critérios de aceite |
-| `workflow-to-tickets` | Tickets, dependências e testes |
-| `workflow-implement-ticket` | TDD e evidências por tarefa |
-| `workflow-implement-spec` | Coordenação limitada: sequencial por padrão |
-| `code-review` | Revisão independente do diff |
-| `workflow-pr` | Resumo, evidência, risco de merge |
-| `workflow-retro` | Melhoria contínua e remoção de regras obsoletas |
+| `docs/project/` | PRD vigente e versões arquivadas (`archive/`) |
+| `docs/reviews/` | Revisões A e B do PRD v1.0, síntese e auditoria do v1.1 |
+| `docs/specs/` | Especificações (SPEC-001) |
+| `docs/tickets/` | Tickets locais (`001-edudata-mvp/`) |
+| `data/` | Dados locais, fora do Git; só o `README.md` é versionado |
+| `scripts/`, `tests/` | Gates, verificações e testes em Python |
+| `.workflow/gates.json` | Definição dos gates |
+| `.agents/skills/`, `.claude/skills/` | Skills do fluxo de trabalho (canônicas e sincronizadas) |
+| `AGENTS.md`, `RULES.md` | Regras para agentes e política do projeto |
 
-## Primeiro uso
+Documentos principais:
 
-1. Publique como template no GitHub, ou inicie um novo projeto a partir deste diretório.
-2. Adapte `docs/PROJECT_CONTEXT.md` e `.workflow/gates.json` para comandos **reais** da sua stack.
-3. Defina `docs/ISSUE_TRACKER.md`: tickets locais (padrão) ou GitHub Issues autorizadas.
-4. Para features, faça descoberta e aprove a spec; depois peça divisão em tickets.
-5. Para implementar, escolha um ticket aprovado. Não paralelize trabalho antes de configurar isolamento.
-6. Revise diferenças, testes, permissões e prepare PR; faça retros apenas quando fizer sentido.
+- [PRD v1.1](docs/project/PRD.md)
+- [SPEC-001 — EduData MVP P0](docs/specs/001-edudata-mvp.md)
+- [Índice de tickets, ordem e dependências](docs/tickets/001-edudata-mvp/README.md)
+- [Fluxo de trabalho](docs/WORKFLOW.md)
+- [Verificação](docs/VERIFICATION.md)
 
-## Validar
+## Como verificar hoje
 
 ```bash
 python3 scripts/run_gates.py --mode standard
-python3 scripts/sync_skills.py --check
 ```
 
-O gate inicial **valida a estrutura do template, não a segurança de aplicações reais**.
+Valida a estrutura do repositório, a sincronização das skills, os testes em Python e a regra de manter `data/` e `results/` fora do Git. Não há build, pipeline nem testes de análise ainda.
 
-## Regras e compatibilidade
+## Gerado a partir de JoaoAzevedo184/agentic-workflow-template
 
-- `AGENTS.md`: regras comuns; `CLAUDE.md` referencia `@AGENTS.md`; `RULES.md`: política explícita.
-- `.agents/skills/`: fontes canônicas; `.claude/skills/`: cópias sincronizadas por `scripts/sync_skills.py`.
-- `docs/WORKFLOW.md`, `docs/PARALLELISM.md` e `docs/AGENT_COST.md`: disciplina operacional.
-- `.github/workflows/ci.yml`: gates determinísticos em PR e push, incluindo checkout do commit acionado.
-- `docs/ORKESTR_HANDOFF.md`: pontos para futura integração.
+Este repositório nasceu do template [JoaoAzevedo184/agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template). O fluxo é: spec → tickets → implementação → revisão independente → PR. Agentes não fazem commit, push nem publicação sem autorização humana específica.
 
-## Referências e independência
+## Mudanças
 
-Inspirado em padrões públicos de Matt Pocock Skills e Superpowers, sem vendorização de suas skills. Para usar os pacotes oficiais, instale-os separadamente e evite duplicar skills de finalidade equivalente: https://github.com/mattpocock/skills e https://github.com/obra/superpowers.
-
-## Licença
-
-Escolha uma licença antes de disponibilizar como código reutilizável publicamente.
+Veja o [CHANGELOG](CHANGELOG.md).
