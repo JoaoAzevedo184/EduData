@@ -1,5 +1,7 @@
 # Workflow orientado por especificação, TDD e gates
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 Os arquivos `.md` orientam agentes; **não são um agendador**. Ferramentas externas, hooks e CI executam verificações concretas. Orkestr segue como integração futura.
 
 ## Fluxo principal

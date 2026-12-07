@@ -1,5 +1,7 @@
 # Protocolo multiagente — revisão, debate e auditoria
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 **Objetivo:** obter avaliações independentes, resolver discordâncias com evidências e
 encaminhar uma decisão humana. **Não** cria ou dispara subagentes por si só.
 

@@ -1,5 +1,7 @@
 # Guia de Skills — Agentic Workflow Template
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 > **Objetivo:** usar o template como fonte de verdade do processo de engenharia, enquanto skills globais do Claude Code, Codex e OpenCode ampliam capacidades específicas. Não requer instalar ou copiar todas as skills globais.
 >
 > **Importante:** a presença de `SKILL.md` no disco **não confirma** que o agente carregou a skill, que as dependências existem ou que ela é segura. Consulte os comandos e permissões da ferramenta.

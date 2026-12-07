@@ -19,6 +19,10 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 
 ## [Unreleased]
 
+### Changed
+
+- T-029 (aprovado em 07/12/2026): `docs/ARCHITECTURE.md` e ADRs 0002 a 0008; `SECURITY.md` e `AGENTS.md` adaptados ao EduData, com a regra de agentes e microdados; documentos de processo marcados como herdados do template; bloqueio pelo auditor marcado como pendente no glossário e no contexto; versão do `pom.xml` em `0.3.0-SNAPSHOT`.
+
 ## [0.2.0] - 2026-12-07
 
 Base técnica pronta (T-002 a T-008).

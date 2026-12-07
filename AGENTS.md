@@ -15,6 +15,13 @@
 - Não altere gates, CI ou política para encobrir falhas; mudanças nessas áreas exigem aprovação.
 - Não faça commit, push, merge, deploy, publicação de issue ou PR ou operações destrutivas sem autorização humana específica.
 
+## Dados do EduData
+- **Nenhum dado no Git:** `data/` e `results/` ficam fora; só `data/README.md` é versionado.
+- **Agentes nunca veem linhas de microdados: nenhuma linha de microdados em prompts ou saídas de ferramenta.** Não abra, imprima nem amostre arquivos de Bronze, Silver, `data/sample/` ou os arquivos de microdados do pacote do INEP.
+- Trabalhe com fixtures sintéticas e agregados Gold. Na inspeção do pacote (F0), o agente pode ler o dicionário e a documentação pública e receber cabeçalhos, contagens e frequências agregadas produzidos pelo responsável.
+- O código não imprime linhas de DataFrame nem registra conteúdo de linha.
+- Execuções com dados reais são do responsável ou exigem autorização específica. Ver `SECURITY.md`.
+
 ## Saída
 Reporte escopo, diff/arquivos, comandos realmente executados, resultados, critérios atendidos, riscos e próximo passo. Consulte `docs/VERIFICATION.md`.
 

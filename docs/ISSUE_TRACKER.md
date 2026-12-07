@@ -1,5 +1,7 @@
 # Rastreamento de trabalho
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 ## Escolha por projeto
 
 **Padrão:** arquivos locais em `docs/specs/` e `docs/tickets/`, sem autenticação externa.
