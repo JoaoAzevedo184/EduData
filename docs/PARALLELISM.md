@@ -1,5 +1,7 @@
 # Execução sequencial e paralela
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 **Modo padrão:** um implementador por tarefa, TDD, revisão e integração antes da próxima tarefa.
 
 Só permitir paralelismo quando:

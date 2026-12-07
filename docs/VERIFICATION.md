@@ -1,5 +1,7 @@
 # Comandos e evidências de verificação
 
+> A base deste documento descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template); as seções marcadas "EduData" e os códigos de saída são do projeto.
+
 ## No template vazio
 
 ```bash

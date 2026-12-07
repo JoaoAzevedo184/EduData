@@ -1,5 +1,7 @@
 # Migração V1 → V2 (revisão humana obrigatória)
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 Esta versão foi preparada localmente. Ela **não foi publicada** na conta GitHub.
 Não substitua trabalho não commitado, configuração local ou mudanças feitas no GitHub depois da V1.
 

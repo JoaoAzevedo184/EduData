@@ -1,5 +1,7 @@
 # Uso eficiente de modelos e contexto
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 - Descoberta e arquitetura complexa: use modelo com raciocínio mais profundo quando houver decisões difíceis.
 - Implementação pequena com spec clara: modelos mais rápidos podem ser suficientes.
 - Gates, lint, formatting e testes: prefira scripts determinísticos, sem LLM.

@@ -1,5 +1,7 @@
 # Fronteira com Orkestr — integração futura
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 ## O template já oferece
 
 - Documentação de regras e estados, modelos de spec/tickets/retro, skills de execução guiada.

@@ -92,7 +92,7 @@ Do PRD §16, com a mitigação ali registrada:
 - Decisões do projeto: SPEC-001, seção "Ambiguidades / decisões" (P-01 a P-09 e demais).
 - Valores metodológicos (`k`, escalas, limiares, tolerâncias): SPEC-001, "Valores do protocolo" (V-01 a V-15); entram em `docs/project/METODOLOGIA.md` antes da base real.
 - Decisões técnicas reversíveis: SPEC-001, P-T1 a P-T5.
-- Princípios do template: `docs/adr/` (`templates/adr.md`).
+- ADRs do projeto: `docs/adr/0002` a `0008` (modelo em `templates/adr.md`).
 
 ## Pendências registradas
 
@@ -111,7 +111,7 @@ Do PRD §16, com a mitigação ali registrada:
   - TX-02, regra **mais rígida que a spec**: se a soma das células suprimidas de uma linha ou coluna for 0, suprimir mais uma (menor contagem, empate pela ordem de exibição), aprovado no `T-007.md`.
   - TX-01, regra **mais rígida que a spec**: proporção exige também `denominador − numerador ≥ 30`, aprovado no `T-007.md`.
   - TX-02, regra **mais rígida que a spec**: quando um subtotal é suprimido, suas parcelas recebem supressão complementar como em qualquer soma (senão o subtotal é recalculado somando-as), aprovado no `T-007.md`.
-  - TX-02 / F4-07, **além da spec**: a regra "0 ou ≥ 2 por soma" não impede recuperar uma célula combinando várias somas. Um auditor (`AuditorRecuperacao`) detecta o caso; teste e execução real bloqueiam quando uma célula **com menos de 30 registros** é recuperável, sem suprimir a mais (`T-016.md`, `T-022.md`), aprovado no `T-007.md`. Em tabelas sintéticas aleatórias (20 000 por tamanho, cerca de 25% das células abaixo de 30), havia grupo com menos de 30 recuperável em: 2×2, 0%; 3×3, 0%; 4×4, 0,6%; 5×5, 6,8%, com as somas declaradas na ordem adotada (linhas, depois colunas, depois totais gerais). **Esses percentuais não valem para os dados reais.**
+  - TX-02 / F4-07, **além da spec**: a regra "0 ou ≥ 2 por soma" não impede recuperar uma célula combinando várias somas. Um auditor (`AuditorRecuperacao`) detecta o caso; os testes reprovam quando uma célula **com menos de 30 registros** é recuperável, sem suprimir a mais. O bloqueio na publicação pela execução real é **decisão aprovada e pendente** (`T-016.md`, `T-022.md`), não comportamento atual. Aprovado no `T-007.md`. Em tabelas sintéticas aleatórias (20 000 por tamanho, cerca de 25% das células abaixo de 30), havia grupo com menos de 30 recuperável em: 2×2, 0%; 3×3, 0%; 4×4, 0,6%; 5×5, 6,8%, com as somas declaradas na ordem adotada (linhas, depois colunas, depois totais gerais). **Esses percentuais não valem para os dados reais.**
   - Ordem das somas: convenção **linhas antes de colunas, depois subtotais**, porque a ordem muda o resultado (a mesma tabela teve 4 ou 13 supressões), aprovado no `T-007.md`.
 
 ## Itens que dependem do F0

@@ -1,5 +1,7 @@
 # Resolução e uso de skills — Claude Code, Codex e OpenCode
 
+> Descreve o processo herdado do template [agentic-workflow-template](https://github.com/JoaoAzevedo184/agentic-workflow-template).
+
 ## Localizações
 
 | Agente | Usuário (todos os projetos locais) | Repositório |
