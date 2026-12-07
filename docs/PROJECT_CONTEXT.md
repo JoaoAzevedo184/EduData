@@ -99,6 +99,7 @@ Do PRD §16, com a mitigação ali registrada:
 - **PRD §11:** corrigir "JUnit 5" para JUnit 6.1.3 na próxima revisão do PRD (ver "Stack e arquitetura").
 - **Pasta de publicados:** nome a definir nos T-022 e T-028 (spec P-03; decisão do responsável de 06/12/2026).
 - **Elegibilidade e "eliminado":** se o dicionário trouxer indicador de eliminação, o responsável entende que o participante eliminado não é elegível. A spec (F2-01) não diz isso; tratar no F0 e na revisão da spec.
+- **`BindException` intermitente do Spark nos testes:** `SentinelaSubprocessoTest.byteInvalidoLogaSoNumeroEMotivo` falhou uma vez em 06/12/2026, com árvore limpa, ao subir o `sparkDriver`; a repetição passou. Causa provável: disputa de porta (não investigada). Candidato: `spark.driver.bindAddress=127.0.0.1` nos testes. Não corrigido (decisão do responsável, `T-007.md`).
 - **Código de saída para configuração inexistente:** hoje sai com 1 (erro inesperado), embora seja previsível; corrigir em um ticket futuro (limitação registrada no `T-006.md`; decisão do responsável de 06/12/2026).
 - **Ajustes para a próxima revisão da spec/PRD** (decisões do responsável de 06/12/2026):
   - JUnit 5 → 6.1.3 (PRD §11).
@@ -107,6 +108,11 @@ Do PRD §16, com a mitigação ali registrada:
   - Política de erro de linha: acrescentar o código de motivo `ENCODING_INVALIDO` (byte inválido no encoding declarado), aprovado no `T-006.md`.
   - "Camadas e saídas": acrescentar `data/runs/<run_id>/` (diagnóstico de toda execução, fora do Gold), aprovado no `T-006.md`.
   - Código de saída 3: passa a significar "Gold publicado, mas houve falha posterior (limpeza ou diagnóstico)", aprovado no `T-006.md`.
+  - TX-02, regra **mais rígida que a spec**: se a soma das células suprimidas de uma linha ou coluna for 0, suprimir mais uma (menor contagem, empate pela ordem de exibição), aprovado no `T-007.md`.
+  - TX-01, regra **mais rígida que a spec**: proporção exige também `denominador − numerador ≥ 30`, aprovado no `T-007.md`.
+  - TX-02, regra **mais rígida que a spec**: quando um subtotal é suprimido, suas parcelas recebem supressão complementar como em qualquer soma (senão o subtotal é recalculado somando-as), aprovado no `T-007.md`.
+  - TX-02 / F4-07, **além da spec**: a regra "0 ou ≥ 2 por soma" não impede recuperar uma célula combinando várias somas. Um auditor (`AuditorRecuperacao`) detecta o caso; teste e execução real bloqueiam quando uma célula **com menos de 30 registros** é recuperável, sem suprimir a mais (`T-016.md`, `T-022.md`), aprovado no `T-007.md`. Em tabelas sintéticas aleatórias (20 000 por tamanho, cerca de 25% das células abaixo de 30), havia grupo com menos de 30 recuperável em: 2×2, 0%; 3×3, 0%; 4×4, 0,6%; 5×5, 6,8%, com as somas declaradas na ordem adotada (linhas, depois colunas, depois totais gerais). **Esses percentuais não valem para os dados reais.**
+  - Ordem das somas: convenção **linhas antes de colunas, depois subtotais**, porque a ordem muda o resultado (a mesma tabela teve 4 ou 13 supressões), aprovado no `T-007.md`.
 
 ## Itens que dependem do F0
 
