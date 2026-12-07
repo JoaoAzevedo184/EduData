@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,6 +21,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Properties;
 import java.util.regex.Matcher;
 import org.apache.spark.sql.SparkSession;
 import org.junit.jupiter.api.Assumptions;
@@ -258,7 +260,13 @@ class PipelineContratoTest {
     void metadadosTemVersaoDaAplicacaoMasterEfetivoEExplicamOFim() throws Exception {
         assertEquals(0, executar(FIX.resolve("contrato-valido.csv")), erro());
         String meta = Files.readString(dataDir.resolve("gold").resolve(runIdEsperado()).resolve("metadados.json"));
-        assertTrue(meta.contains("\"aplicacao\" : \"0.1.0-SNAPSHOT\""), meta);
+        Properties build = new Properties();
+        try (InputStream in = RunMetadata.class.getResourceAsStream("/edudata-build.properties")) {
+            build.load(in);
+        }
+        String versao = build.getProperty("aplicacao");
+        assertFalse(versao.contains("${"), "recurso não filtrado pelo Maven: " + versao);
+        assertTrue(meta.contains("\"aplicacao\" : \"" + versao + "\""), meta);
         assertTrue(meta.contains("\"master\" : \"local[2]\""), meta);
         assertTrue(meta.contains("\"fim_mede\""), meta);
         assertTrue(meta.contains("\"promocao\""), meta);

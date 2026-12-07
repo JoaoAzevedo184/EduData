@@ -3,12 +3,12 @@
 - **Spec:** `docs/specs/001-edudata-mvp.md` (status `approved`), SHA-256 `0981cc4fa23d0e5e1fc6f2959e4c9c255c92c2c42ceeed8742e0101bd69c4b02`
 - **Tracker:** tickets locais (`docs/ISSUE_TRACKER.md`, padrão). Nenhuma GitHub Issue foi criada.
 - **Execução:** desenvolvimento solo e sequencial. Criar estes arquivos não inicia subagentes nem execução paralela (`docs/PARALLELISM.md`).
-- **Status de todos os tickets:** `approved` (aprovados pelo responsável em 02/12/2026; valor do vocabulário `draft | approved | blocked | done` do template). Os tickets bloqueados pelo F0 continuam dependendo do registro de T-010 para começar.
+- **Status de todos os tickets:** `approved` (aprovados pelo responsável em 02/12/2026; valor do vocabulário `draft | approved | blocked | done` do template); o T-029 foi aprovado em 07/12/2026. Os tickets bloqueados pelo F0 continuam dependendo do registro de T-010 para começar.
 - **Regra T-017 a T-020:** executar somente com fixtures sintéticas até o T-021 (protocolo congelado) estar concluído.
 
 ## Ordem sugerida de execução
 
-A numeração já é a ordem sugerida. Todo ticket depende apenas de tickets de número menor.
+A numeração já é a ordem sugerida. Todo ticket depende apenas de tickets de número menor. Exceção na ordem: o T-029, criado depois, não tem dependências e é executado antes do T-009.
 
 | # | Ticket | Executor | Modo | Exige autorização | Depende de |
 |---|---|---|---|---|---|
@@ -40,6 +40,7 @@ A numeração já é a ordem sugerida. Todo ticket depende apenas de tickets de 
 | 26 | T-026 Execução dupla na base real | **HUMANO** | critical | **sim (dados reais)** | T-020, T-021, T-025 |
 | 27 | T-027 README de ponta a ponta e limitações | AGENTE (execução offline pelo responsável) | standard | — | T-026 |
 | 28 | T-028 Revisão conjunta, teste de compreensão, checklists | **HUMANO** | critical | nenhuma publicação antes; publicação exige autorização separada | T-027 |
+| 29 | T-029 Documentação: arquitetura, ADRs, SECURITY/AGENTS | AGENTE | lightweight | aprovação do conteúdo | — |
 
 ## DAG de dependências
 
@@ -65,6 +66,7 @@ T-020 ──► T-026
 T-021 ──► T-026
 T-022 ──► T-023 ──► T-024 ──► T-025 ──► T-026 ──► T-027 ──► T-028 ──► (publicação, fora destes tickets)
 T-004: independente
+T-029: independente
 ```
 
 - **Independentes:** T-004 (a qualquer momento); T-002 (em paralelo a T-001, por ser ação humana); T-007 e T-008 só dependem do esqueleto.
@@ -82,7 +84,7 @@ T-002 (JDK 21), T-009 (download), T-010 (registro do F0), T-011 (amostra), T-025
 - **Alteração de gates** (`.workflow/gates.json`, `docs/VERIFICATION.md`): T-001, T-003, T-006, T-023.
 - **CI:** T-008 (ticket separado; preserva `actions/checkout@v6.0.3`).
 - **Dados reais:** T-009, T-010, T-011, T-025, T-026 (T-026 com autorização específica).
-- **Aprovação de conteúdo:** T-004 (rascunho), T-015 (regra de duplicatas), T-021 (protocolo).
+- **Aprovação de conteúdo:** T-004 (rascunho), T-029 (documentação), T-015 (regra de duplicatas), T-021 (protocolo).
 - **Publicação:** só depois de T-028, com autorização separada.
 
 ## Cobertura requisito da spec → ticket(s)

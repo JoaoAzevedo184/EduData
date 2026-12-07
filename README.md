@@ -6,13 +6,11 @@ Projeto de portfólio que transforma os microdados públicos do ENEM 2024 em per
 
 ## Status
 
-Fase de planejamento concluída; implementação no início.
+Release 0.2.0: base técnica pronta.
 
-- Concluído: PRD v1.1, revisões e auditoria, SPEC-001 (aprovada) e 28 tickets (T-001 a T-028).
-- Concluído: T-001 (`data/` e `results/` fora do Git, com gates e testes).
-- Concluído: T-002 (JDK 21 instalado, ação humana) e T-003 (esqueleto Maven, wrapper, Spark 4.3.0 e smoke test); T-003 aguarda revisão independente.
-- **Ainda não existe** pipeline, dado baixado nem resultado.
-- Próximo: T-004.
+- Concluído: PRD v1.1, revisões e auditoria, SPEC-001 (aprovada) e os tickets T-001 a T-008 (proteção de dados, ambiente e build, contexto e glossário, pipeline de leitura, supressão e CI).
+- **Ainda não há** dados reais nem resultados. O código foi exercitado só com fixtures sintéticas.
+- Próximos passos: T-029 (documentação do projeto: arquitetura, ADRs, SECURITY/AGENTS) e o F0 (T-009 a T-011).
 
 ## O que o projeto é e o que não é
 
@@ -72,9 +70,9 @@ python3 scripts/run_gates.py --mode standard
 
 **Compatibilidade Spark 4.3.0 / JDK 21.** Fonte oficial: https://spark.apache.org/docs/latest/ (e `/docs/4.3.0/`), conferida em 06/12/2026: "This documentation is for Spark version 4.3.0" e "Spark runs on Java 17/21/25, Scala 2.13, Python 3.11+, and R 4.0+ (Deprecated)". O build exige exatamente JDK 21 (`maven-enforcer-plugin`, `[21,22)`).
 
-**Flags `--add-opens`.** Nenhuma flag foi necessária no Surefire (JDK 21.0.13.1, Spark 4.3.0, `-Xmx1g`), em 06/12/2026. A execução com `java` direto, em `scripts/run-pipeline.sh`, será verificada no T-005.
+**Flags `--add-opens`.** Nenhuma flag é necessária com JDK 21 e Spark 4.3.0: verificado no Surefire (T-003) e com `java` direto em `scripts/run-pipeline.sh` (T-005), em 06/12/2026. A verificação do T-005 cobriu leitura de CSV e escrita de Parquet em `local[2]`; etapas futuras (MLlib) podem exigir flags, que o script aceita em `EDUDATA_JAVA_OPTS`.
 
-`./mvnw verify` compila e roda o smoke test do Spark (`SparkSession` local, fixture sintética). O `run_gates.py` valida a estrutura do repositório, a sincronização das skills, os testes em Python, a regra de manter `data/` e `results/` fora do Git e o build Maven. Não há pipeline nem testes de análise ainda.
+`./mvnw verify` compila e roda os testes em Java, com fixtures sintéticas. O pipeline atual valida o contrato do arquivo de entrada, faz o balanço físico das linhas e grava o diagnóstico de cada execução com `run_id` em `data/runs/<run_id>/`. O módulo de supressão é testado, mas ainda não está ligado ao pipeline. O `run_gates.py` valida a estrutura do repositório, a sincronização das skills, os testes em Python, a regra de manter `data/` e `results/` fora do Git, a ausência de impressão de linhas no código e o build Maven.
 
 ## Gerado a partir de JoaoAzevedo184/agentic-workflow-template
 

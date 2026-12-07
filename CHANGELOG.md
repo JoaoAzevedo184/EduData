@@ -8,7 +8,7 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 - Enquanto o MVP P0 não estiver concluído, as versões são `0.y.z`: a API e as saídas podem mudar sem aviso.
 - Aumenta-se o *minor* (`0.y`) ao concluir um marco. Cada marco é definido pelo **resultado**; os tickets são só referência:
   - 0.1.0: planejamento e proteção de dados (T-001). **Feito.**
-  - 0.2.0: base técnica pronta (T-002 a T-008).
+  - 0.2.0: base técnica pronta (T-002 a T-008). **Feito.**
   - 0.3.0: dados inspecionados e Silver (T-009 a T-014).
   - 0.4.0: mineração protocolada (T-015 a T-021).
   - 0.5.0: saídas — CSV, gráficos e relatório (T-022 a T-024).
@@ -18,6 +18,10 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 - Depois de 1.0.0, valem as regras normais do SemVer.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+Base técnica pronta (T-002 a T-008).
 
 ### Added
 
@@ -44,8 +48,6 @@ Formato baseado em [Keep a Changelog 1.1.0](https://keepachangelog.com/pt-BR/1.1
 - T-005 ganhou dois critérios: verificar `spark.local.dir` em `local[*]` sem `SPARK_LOCAL_DIRS` e repetir a checagem de `--add-opens` com `java` direto.
 - T-023 ganhou o critério de fixar a versão do XChart no `pom.xml`. O XChart não está no `pom.xml` do T-003.
 
-Estas mudanças entram na versão 0.2.0.
-
 ## [0.1.0] - 2026-12-06
 
 Planejamento do MVP e primeira proteção de dados (PR #1). A tag `v0.1.0` aponta para `b2db57c` (merge do PR #1).
@@ -68,5 +70,6 @@ Planejamento do MVP e primeira proteção de dados (PR #1). A tag `v0.1.0` apont
 
 - Microdados e resultados locais ficam fora do Git.
 
-[Unreleased]: https://github.com/JoaoAzevedo184/EduData/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JoaoAzevedo184/EduData/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JoaoAzevedo184/EduData/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JoaoAzevedo184/EduData/releases/tag/v0.1.0
